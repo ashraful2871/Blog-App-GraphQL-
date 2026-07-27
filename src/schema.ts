@@ -12,8 +12,12 @@ signup(
 name:String!,
 email:String!,
 password:String!
-):User
+):UserArgs
 
+}
+
+type UserArgs {
+token:String
 }
 
 
