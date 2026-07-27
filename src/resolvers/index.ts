@@ -4,7 +4,7 @@ import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
-import { Token } from "graphql";
+import { jwtHelper } from "../utils/jwtHelper";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
@@ -25,6 +25,19 @@ export const resolvers = {
 
   Mutation: {
     signup: async (parent: any, args: userInfo, context: any) => {
+      const isExist = await prisma.user.findFirst({
+        where: {
+          email: args.email,
+        },
+      });
+
+      if (isExist) {
+        return {
+          userError: "User already exists!",
+          token: null,
+        };
+      }
+
       const hasedPassword = await bcrypt.hash(args.password, 12);
 
       const newUser = await prisma.user.create({
@@ -34,11 +47,7 @@ export const resolvers = {
           password: hasedPassword,
         },
       });
-      const token = jwt.sign(
-        { id: newUser.id, email: newUser.email },
-        "secret",
-        { expiresIn: "1d" },
-      );
+      const token = await jwtHelper({ id: newUser.id, email: newUser.email });
       return {
         token,
       };
@@ -69,9 +78,7 @@ export const resolvers = {
         };
       }
 
-      const token = jwt.sign({ id: user.id, email: user.email }, "secret", {
-        expiresIn: "1d",
-      });
+      const token = await jwtHelper({ id: user.id, email: user.email });
 
       return {
         token,
