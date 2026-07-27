@@ -12,11 +12,17 @@ signup(
 name:String!,
 email:String!,
 password:String!
-):UserArgs
+):AuthPaylod,
+
+signin(
+email: String!,
+password: String!,
+):AuthPaylod
 
 }
 
-type UserArgs {
+type AuthPaylod {
+userError: String
 token:String
 }
 

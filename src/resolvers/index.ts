@@ -4,6 +4,7 @@ import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
 import jwt from "jsonwebtoken";
+import { Token } from "graphql";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
@@ -40,6 +41,41 @@ export const resolvers = {
       );
       return {
         token,
+      };
+    },
+    signin: async (parent: any, args: any, context: any) => {
+      const user = await prisma.user.findFirst({
+        where: {
+          email: args.email,
+        },
+      });
+
+      if (!user) {
+        return {
+          userError: "User not found!",
+          token: null,
+        };
+      }
+
+      const correctPassword = await bcrypt.compare(
+        args.password,
+        user.password,
+      );
+
+      if (!correctPassword) {
+        return {
+          userError: "Incorrect Password!",
+          token: null,
+        };
+      }
+
+      const token = jwt.sign({ id: user.id, email: user.email }, "secret", {
+        expiresIn: "1d",
+      });
+
+      return {
+        token,
+        userError: null,
       };
     },
   },
