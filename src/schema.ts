@@ -1,7 +1,8 @@
 export const typeDefs = `#graphql
 
 type Query {
-    me: Profile
+    me: User
+    users: [User]
     posts: [Post]
 
 }
