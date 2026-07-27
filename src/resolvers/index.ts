@@ -3,7 +3,6 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import bcrypt from "bcryptjs";
-import jwt from "jsonwebtoken";
 import { jwtHelper } from "../utils/jwtHelper";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
@@ -14,6 +13,7 @@ interface userInfo {
   name: string;
   email: string;
   password: string;
+  bio?: string;
 }
 
 export const resolvers = {
@@ -47,6 +47,15 @@ export const resolvers = {
           password: hasedPassword,
         },
       });
+
+      if (args.bio) {
+        await prisma.profile.create({
+          data: {
+            bio: args.bio,
+            userId: newUser.id,
+          },
+        });
+      }
       const token = await jwtHelper({ id: newUser.id, email: newUser.email });
       return {
         token,

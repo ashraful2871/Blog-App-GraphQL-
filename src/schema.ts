@@ -11,6 +11,7 @@ type Mutation {
 signup(
 name:String!,
 email:String!,
+bio:String,
 password:String!
 ):AuthPaylod,
 
