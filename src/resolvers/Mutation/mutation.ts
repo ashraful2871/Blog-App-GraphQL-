@@ -82,7 +82,36 @@ export const Mutation = {
       userError: null,
     };
   },
-  addPost: async (parent: any, args: any, { prisma }: any) => {
-    console.log(args);
+  addPost: async (
+    parent: any,
+    args: { title: string; content: string },
+    { prisma, userInfo }: any,
+  ) => {
+    if (!userInfo) {
+      return {
+        userError: "Unauthorized",
+        post: null,
+      };
+    }
+
+    if (!args.title || !args.content) {
+      return {
+        userInfo: "Title and Content is required",
+        post: null,
+      };
+    }
+
+    const newpost = await prisma.post.create({
+      data: {
+        title: args.title,
+        content: args.content,
+        authorId: userInfo.id,
+      },
+    });
+
+    return {
+      post: newpost,
+      userError: null,
+    };
   },
 };

@@ -11,7 +11,10 @@ const generateToken = async (jwtPaylod: { id: number; email: string }) => {
 const verifyToken = async (token: string) => {
   try {
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET as string);
-    return decodedToken;
+    return decodedToken as {
+      userId: number;
+      email: string;
+    } | null;
   } catch (error) {
     return null;
   }

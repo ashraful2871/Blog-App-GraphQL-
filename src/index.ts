@@ -21,6 +21,10 @@ interface Context {
     never,
     DefaultArgs
   >;
+  userInfo: {
+    userId: number;
+    email: string;
+  } | null;
 }
 
 const server = new ApolloServer({
@@ -32,12 +36,13 @@ const main = async () => {
   const { url } = await startStandaloneServer(server, {
     listen: { port: 4000 },
     context: async ({ req }): Promise<Context> => {
-      const userInfo = (await jwtHelper.verifyToken(
+      const userInfo = await jwtHelper.verifyToken(
         req.headers.authorization as string,
-      )) as { id: number };
-      return userInfo;
+      );
+
       return {
         prisma,
+        userInfo,
       };
     },
   });
