@@ -20,8 +20,8 @@ export const typeDefs = `#graphql
     password: String!,
     ):AuthPaylod,
 
-    addPost(title:String!, content: String!):PostPaylod
-
+    addPost(post : PostInput!):PostPaylod
+    updatePost(id:ID!, post: PostInput!):PostPaylod
     }
 
     type AuthPaylod {
@@ -35,7 +35,7 @@ export const typeDefs = `#graphql
     }
 
 
-            type Post {
+   type Post {
             id: ID!
             title: String
             content: String
@@ -57,5 +57,11 @@ export const typeDefs = `#graphql
             bio: String
             createdAt: String
             user: User
+            }
+
+
+            input PostInput{
+                title:String!
+                content: String!
             }
             `;
