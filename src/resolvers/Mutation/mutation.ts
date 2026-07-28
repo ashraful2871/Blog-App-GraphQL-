@@ -41,7 +41,10 @@ export const Mutation = {
         },
       });
     }
-    const token = await jwtHelper({ id: newUser.id, email: newUser.email });
+    const token = await jwtHelper.generateToken({
+      id: newUser.id,
+      email: newUser.email,
+    });
     return {
       token,
     };
@@ -69,11 +72,17 @@ export const Mutation = {
       };
     }
 
-    const token = await jwtHelper({ id: user.id, email: user.email });
+    const token = await jwtHelper.generateToken({
+      id: user.id,
+      email: user.email,
+    });
 
     return {
       token,
       userError: null,
     };
+  },
+  addPost: async (parent: any, args: any, { prisma }: any) => {
+    console.log(args);
   },
 };

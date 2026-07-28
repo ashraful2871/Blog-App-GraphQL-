@@ -7,6 +7,7 @@ import { PrismaClient } from "@prisma/client";
 import { Pool } from "pg";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { DefaultArgs } from "@prisma/client/runtime/client";
+import { jwtHelper } from "./utils/jwtHelper";
 
 const pool = new Pool({ connectionString: process.env.DATABASE_URL });
 const adapter = new PrismaPg(pool);
@@ -30,7 +31,11 @@ const server = new ApolloServer({
 const main = async () => {
   const { url } = await startStandaloneServer(server, {
     listen: { port: 4000 },
-    context: async (): Promise<Context> => {
+    context: async ({ req }): Promise<Context> => {
+      const userInfo = (await jwtHelper.verifyToken(
+        req.headers.authorization as string,
+      )) as { id: number };
+      return userInfo;
       return {
         prisma,
       };
