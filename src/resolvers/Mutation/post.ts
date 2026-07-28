@@ -1,15 +1,20 @@
+import { Context } from "../../index";
+
 export const postResolver = {
-  addPost: async (parent: any, { post }: any, { prisma, userInfo }: any) => {
+  addPost: async (
+    parent: any,
+    { post }: any,
+    { prisma, userInfo }: Context,
+  ) => {
     if (!userInfo) {
       return {
         userError: "Unauthorized",
         post: null,
       };
     }
-
     if (!post.title || !post.content) {
       return {
-        userInfo: "Title and Content is required",
+        userError: "Title and Content is required",
         post: null,
       };
     }
@@ -27,7 +32,38 @@ export const postResolver = {
       userError: null,
     };
   },
-  updatePost: async (parent: any, args: any, { prisma, userInfo }: any) => {
-    console.log(args, userInfo);
+  updatePost: async (parent: any, args: any, { prisma, userInfo }: Context) => {
+    if (!userInfo) {
+      return {
+        userError: "Unauthorized",
+        post: null,
+      };
+    }
+
+    const user = await prisma.user.findUnique({
+      where: {
+        id: userInfo.id,
+      },
+    });
+
+    if (!user) {
+      return {
+        userError: "User Not Found",
+        post: null,
+      };
+    }
+
+    const isPostExist = await prisma.post.findUnique({
+      where: {
+        id: Number(args.id),
+      },
+    });
+
+    if (!isPostExist) {
+      return {
+        userError: "Post Not Found",
+        post: null,
+      };
+    }
   },
 };

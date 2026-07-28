@@ -1,5 +1,6 @@
 import { jwtHelper } from "../../utils/jwtHelper";
 import bcrypt from "bcryptjs";
+import { Context } from "../../index";
 
 interface userInfo {
   name: string;
@@ -9,7 +10,7 @@ interface userInfo {
 }
 
 export const authResolver = {
-  signup: async (parent: any, args: userInfo, { prisma }: any) => {
+  signup: async (parent: any, args: userInfo, { prisma }: Context) => {
     const isExist = await prisma.user.findFirst({
       where: {
         email: args.email,
@@ -49,7 +50,7 @@ export const authResolver = {
       token,
     };
   },
-  signin: async (parent: any, args: any, { prisma }: any) => {
+  signin: async (parent: any, args: any, { prisma }: Context) => {
     const user = await prisma.user.findFirst({
       where: {
         email: args.email,

@@ -12,7 +12,7 @@ const verifyToken = async (token: string) => {
   try {
     const decodedToken = jwt.verify(token, process.env.JWT_SECRET as string);
     return decodedToken as {
-      userId: number;
+      id: number;
       email: string;
     } | null;
   } catch (error) {
