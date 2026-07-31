@@ -22,7 +22,8 @@ export const typeDefs = `#graphql
 
     addPost(post : PostInput!):PostPaylod!
     updatePost(id:ID!, post: PostInput!):PostPaylod
-    deletePost(id:ID!):PostPaylod
+    deletePost(id:ID!):PostPaylod,
+    publishedPost(id:ID!):PostPaylod
     }
 
     type AuthPaylod {

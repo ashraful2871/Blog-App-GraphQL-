@@ -82,4 +82,35 @@ export const postResolver = {
       userError: null,
     };
   },
+  publishedPost: async (
+    parent: any,
+    args: any,
+    { prisma, userInfo }: Context,
+  ) => {
+    if (!userInfo) {
+      return {
+        userError: "Unauthorized",
+        post: null,
+      };
+    }
+
+    const error = await accessUser(prisma, userInfo, args);
+    if (error) {
+      return error;
+    }
+
+    const publishedPost = await prisma.post.update({
+      where: {
+        id: Number(args.id),
+      },
+      data: {
+        published: true,
+      },
+    });
+
+    return {
+      post: publishedPost,
+      userError: null,
+    };
+  },
 };
