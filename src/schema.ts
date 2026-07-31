@@ -20,7 +20,7 @@ export const typeDefs = `#graphql
     password: String!,
     ):AuthPaylod,
 
-    addPost(post : PostInput!):PostPaylod
+    addPost(post : PostInput!):PostPaylod!
     updatePost(id:ID!, post: PostInput!):PostPaylod
     }
 
@@ -61,7 +61,7 @@ export const typeDefs = `#graphql
 
 
             input PostInput{
-                title:String!
-                content: String!
+                title:String
+                content: String
             }
             `;

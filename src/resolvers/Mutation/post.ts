@@ -52,7 +52,6 @@ export const postResolver = {
         post: null,
       };
     }
-
     const isPostExist = await prisma.post.findUnique({
       where: {
         id: Number(args.id),
@@ -65,5 +64,24 @@ export const postResolver = {
         post: null,
       };
     }
+
+    if (isPostExist.authorId !== userInfo.id) {
+      return {
+        userError: "this post is not yours",
+        post: null,
+      };
+    }
+
+    const updatedPost = await prisma.post.update({
+      where: {
+        id: Number(args.id),
+      },
+      data: args.post,
+    });
+
+    return {
+      post: updatedPost,
+      userError: null,
+    };
   },
 };
