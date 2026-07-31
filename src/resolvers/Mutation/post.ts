@@ -1,4 +1,5 @@
 import { Context } from "../../index";
+import { accessUser } from "../../utils/userAccess";
 
 export const postResolver = {
   addPost: async (
@@ -40,36 +41,9 @@ export const postResolver = {
       };
     }
 
-    const user = await prisma.user.findUnique({
-      where: {
-        id: userInfo.id,
-      },
-    });
-
-    if (!user) {
-      return {
-        userError: "User Not Found",
-        post: null,
-      };
-    }
-    const isPostExist = await prisma.post.findUnique({
-      where: {
-        id: Number(args.id),
-      },
-    });
-
-    if (!isPostExist) {
-      return {
-        userError: "Post Not Found",
-        post: null,
-      };
-    }
-
-    if (isPostExist.authorId !== userInfo.id) {
-      return {
-        userError: "this post is not yours",
-        post: null,
-      };
+    const error = await accessUser(prisma, userInfo, args);
+    if (error) {
+      return error;
     }
 
     const updatedPost = await prisma.post.update({
@@ -81,6 +55,30 @@ export const postResolver = {
 
     return {
       post: updatedPost,
+      userError: null,
+    };
+  },
+  deletePost: async (parent: any, args: any, { prisma, userInfo }: Context) => {
+    if (!userInfo) {
+      return {
+        userError: "Unauthorized",
+        post: null,
+      };
+    }
+
+    const error = await accessUser(prisma, userInfo, args);
+    if (error) {
+      return error;
+    }
+
+    const deletedPost = await prisma.post.delete({
+      where: {
+        id: Number(args.id),
+      },
+    });
+
+    return {
+      post: deletedPost,
       userError: null,
     };
   },
