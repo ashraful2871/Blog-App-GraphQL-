@@ -2,7 +2,11 @@ import { Context } from "../..";
 
 export const Query = {
   me: async (parent: any, args: any, { prisma, userInfo }: Context) => {
-    console.log(userInfo);
+    if (!userInfo) return null;
+
+    return await prisma.user.findUnique({
+      where: { id: userInfo.id },
+    });
   },
   users: async (parent: any, args: any, { prisma }: any) => {
     return await prisma.user.findMany();

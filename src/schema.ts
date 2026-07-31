@@ -51,7 +51,7 @@ export const typeDefs = `#graphql
             id: ID!
             name: String
             email: String
-            createdAt: String
+            createdAt: String   
             posts : [Post]
             }
 
